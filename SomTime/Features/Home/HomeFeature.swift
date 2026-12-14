@@ -19,6 +19,7 @@ struct HomeFeature {
         @SharedReader(.isTwentyFourHour) var isTwentyFourHour
         @SharedReader(.showsSeconds) var showsSeconds
         @SharedReader(.showsDayPeriod) var showsDayPeriod
+        @SharedReader(.islandIcon) var islandIcon
         @SharedReader(.pipAspectRatio) var pipAspectRatio
         @SharedReader(.pipPacer) var pipPacer
         /// 페이서 포인트 지갑 (페이서 버튼의 출석 표시에 읽고, 운영을 끝낸 페이서의 포인트를 돌려줄 때만 바꾼다)
@@ -40,7 +41,8 @@ struct HomeFeature {
                 color: clockColor,
                 isTwentyFourHour: isTwentyFourHour,
                 showsSeconds: showsSeconds,
-                showsDayPeriod: showsDayPeriod
+                showsDayPeriod: showsDayPeriod,
+                islandIcon: islandIcon
             )
         }
 

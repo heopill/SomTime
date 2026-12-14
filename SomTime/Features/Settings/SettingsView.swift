@@ -20,6 +20,7 @@ struct SettingsView: View {
                 preview
                 designSection
                 colorSection
+                islandIconSection
                 displayOptionsSection
                 appSection
             }
@@ -77,7 +78,8 @@ struct SettingsView: View {
                     color: color,
                     isTwentyFourHour: store.isTwentyFourHour,
                     showsSeconds: store.showsSeconds,
-                    showsDayPeriod: store.showsDayPeriod
+                    showsDayPeriod: store.showsDayPeriod,
+                    islandIcon: store.islandIcon
                 ),
                 pacer: store.pipPacer,
                 points: store.wallet.points
@@ -106,7 +108,8 @@ struct SettingsView: View {
                     showsDayPeriod: store.showsDayPeriod,
                     design: store.clockDesign
                 ),
-                design: store.clockDesign
+                design: store.clockDesign,
+                icon: store.islandIcon
             )
             .padding(.top, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -118,6 +121,7 @@ struct SettingsView: View {
                 .strokeBorder(Color(.border), lineWidth: 1)
         }
         .animation(.easeInOut(duration: 0.2), value: store.clockDesign)
+        .animation(.easeInOut(duration: 0.2), value: store.islandIcon)
         .accessibilityHidden(true)
     }
 
@@ -183,6 +187,37 @@ struct SettingsView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    /// 다이나믹 아일랜드 왼쪽 칸 아이콘 (시계 아이콘 말고는 하나씩 포인트로 잠금해제한다)
+    private var islandIconSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle {
+                HStack(spacing: 4) {
+                    Text("islandIconSection")
+                    Text(verbatim: "·")
+                    Text(store.islandIcon.nameKey)
+                }
+            }
+            HStack(spacing: 0) {
+                ForEach(IslandIcon.allCases, id: \.self) { icon in
+                    IslandIconButton(
+                        icon: icon,
+                        isSelected: icon == store.islandIcon,
+                        isLocked: !store.wallet.isUnlocked(.islandIcon(icon))
+                    ) {
+                        store.send(.islandIconSelected(icon))
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            // 잠긴 아이콘이 남아 있으면 가격을 안내한다
+            if IslandIcon.allCases.contains(where: { !store.wallet.isUnlocked(.islandIcon($0)) }) {
+                Text("islandIconLockedCaption \(IslandIcon.unlockPrice)")
+                    .fontStyle(.caption)
+                    .foregroundStyle(Color(.textSecondary))
             }
         }
     }

@@ -6,14 +6,14 @@
 import SwiftUI
 import WidgetKit
 
-/// 시계 아이콘 (Compact leading, 가로 모드에서 초를 끈 아래 칸).
+/// 설정에서 고른 아일랜드 아이콘 (Compact leading, 가로 모드에서 초를 끈 아래 칸. 기본은 시계 아이콘).
 /// 줄무늬 색상이면 시계 글자처럼 사선 줄무늬로 칠한다
 struct IslandClockIcon: View {
     let settings: ClockDisplaySettings
 
     var body: some View {
         ClockFillView(fill: settings.color.fill, fontSize: 14) { color in
-            Image(systemName: "clock")
+            Image(systemName: settings.islandIcon.systemImage)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(color)
         }

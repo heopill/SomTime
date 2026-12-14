@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// 포인트 지갑 (iCloud 키-값 저장소에 저장해 같은 Apple ID 기기끼리 동기화한다). 페이서 · 스페셜 색상을 포인트로 잠금해제한다.
+/// 포인트 지갑 (iCloud 키-값 저장소에 저장해 같은 Apple ID 기기끼리 동기화한다). 페이서 · 스페셜 색상 · 아일랜드 아이콘을 포인트로 잠금해제한다.
 /// 해제한 상품은 문자열 ID로 저장한다. enum으로 저장하면 나중에 상품을 없앴을 때 지갑 전체를 읽지 못해 포인트까지 잃는다
 nonisolated struct PacerWallet: Codable, Equatable, Sendable {
     /// 광고 1회 시청 보상
@@ -171,6 +171,7 @@ nonisolated enum PacerRetirement {
 nonisolated enum PointItem: Hashable, Sendable {
     case pacer(PipPacer)
     case clockColor(ClockColor)
+    case islandIcon(IslandIcon)
 
     /// 지갑에 저장하는 ID (바꾸지 않는다).
     /// 페이서는 예전 기록과 맞도록 원본 값을 그대로 쓰고, 나머지는 페이서 ID와 겹치지 않게 접두어를 붙인다
@@ -178,6 +179,7 @@ nonisolated enum PointItem: Hashable, Sendable {
         switch self {
         case let .pacer(pacer): return pacer.rawValue
         case let .clockColor(color): return "clockColor." + color.rawValue
+        case let .islandIcon(icon): return "islandIcon." + icon.rawValue
         }
     }
 
@@ -186,6 +188,7 @@ nonisolated enum PointItem: Hashable, Sendable {
         switch self {
         case let .pacer(pacer): return pacer.price
         case let .clockColor(color): return color.price
+        case let .islandIcon(icon): return icon.price
         }
     }
 

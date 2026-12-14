@@ -89,6 +89,7 @@ struct HomeView: View {
                     design: store.clockDesign
                 ),
                 design: store.clockDesign,
+                islandIcon: store.islandIcon,
                 isIslandOn: store.isIslandOn,
                 isPipOn: store.isPipOn,
                 pipAspectRatio: store.pipAspectRatio,

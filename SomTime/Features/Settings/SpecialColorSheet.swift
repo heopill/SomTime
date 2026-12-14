@@ -65,7 +65,7 @@ struct SpecialColorSheet: View {
                 design: settings.design
             )
             VStack(spacing: 18) {
-                IslandPill(time: time, design: settings.design)
+                IslandPill(time: time, design: settings.design, icon: settings.islandIcon)
                 PipClockWindow(time: time, design: settings.design, aspectRatio: .bar, pacer: pacer)
             }
             .frame(maxWidth: .infinity)
@@ -115,7 +115,7 @@ struct SpecialColorSheet: View {
         .sheet(isPresented: .constant(true)) {
             SpecialColorSheet(
                 color: .christmas,
-                settings: ClockDisplaySettings(design: .classic, color: .christmas, isTwentyFourHour: true, showsSeconds: true, showsDayPeriod: true),
+                settings: ClockDisplaySettings(design: .classic, color: .christmas, isTwentyFourHour: true, showsSeconds: true, showsDayPeriod: true, islandIcon: .cloudSnow),
                 pacer: .jogger,
                 points: 30
             ) {}
