@@ -42,7 +42,7 @@ struct SettingsView: View {
         }
         .background(Color(.background))
         .toolbar(.hidden, for: .navigationBar)
-        .environment(\.clockAccent, store.clockColor.color)
+        .clockColor(store.clockColor)
         .navigationDestination(
             item: $store.scope(state: \.privacyPolicy, action: \.privacyPolicy)
         ) { privacyPolicyStore in

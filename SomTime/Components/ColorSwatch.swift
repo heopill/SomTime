@@ -13,15 +13,17 @@ struct ColorSwatch: View {
 
     var body: some View {
         Button(action: action) {
-            Circle()
-                .fill(clockColor.color)
-                .frame(width: 32, height: 32)
-                .frame(width: 48, height: 48)
-                .overlay {
-                    Circle()
-                        .strokeBorder(isSelected ? Color(.textPrimary) : Color.clear, lineWidth: 2)
-                }
-                .contentShape(Circle())
+            ClockFillView(fill: clockColor.fill, fontSize: 32) { color in
+                Circle()
+                    .fill(color)
+            }
+            .frame(width: 32, height: 32)
+            .frame(width: 48, height: 48)
+            .overlay {
+                Circle()
+                    .strokeBorder(isSelected ? Color(.textPrimary) : Color.clear, lineWidth: 2)
+            }
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(clockColor.nameKey))

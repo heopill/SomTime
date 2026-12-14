@@ -83,7 +83,7 @@ enum PipClockEmphasis {
 
 /// 실제 PiP 창에 영상 프레임으로 그리는 시계 화면 (검정 배경 + 가운데 시간. 모서리는 시스템 PiP 창이 둥글게 자른다).
 /// PiP 창 모양은 프레임 비율을 따른다. 남은 시간은 막대형이면 시간 오른쪽, 창형이면 시간 아래에 둔다.
-/// 강조 중이면 경고색은 그리는 쪽이 clockAccent로 넣어 주고, 남은 시간도 같은 색으로 그린다.
+/// 강조 중이면 경고색은 그리는 쪽이 clockAccent · clockFill로 넣어 주고, 남은 시간도 같은 색으로 그린다.
 /// 페이서는 그리는 쪽이 프레임마다 덧그리므로, 여기서는 자리만 비워 둔다.
 /// 시계 모드는 시계 왼쪽을 비우고(막대형은 오른쪽도 같게 비워 시간을 가운데에 둔다),
 /// 카운트다운 모드는 남은 시간과 같은 줄을 비운다 (막대형은 시계 왼쪽, 창형은 시계 아래 줄의 남은 시간 왼쪽)
@@ -177,19 +177,21 @@ struct PipClockText: View {
     var milliseconds: String?
     let design: ClockDesign
 
-    @Environment(\.clockAccent) private var accent
+    @Environment(\.clockFill) private var fill
 
     var body: some View {
-        Text(styledTime)
-            .lineLimit(1)
-            .minimumScaleFactor(0.4)
+        ClockFillView(fill: fill, fontSize: FontStyle.ClockPlacement.pip.fontSize) { color in
+            Text(styledTime(color: color))
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+        }
     }
 
     /// 시간(큰 글자) 뒤에 밀리초(작은 글자, 투명도 75%)를 붙인 문자열
-    private var styledTime: AttributedString {
-        var text = styled(time, style: .clock(design, placement: .pip), color: accent)
+    private func styledTime(color: Color) -> AttributedString {
+        var text = styled(time, style: .clock(design, placement: .pip), color: color)
         if let milliseconds {
-            text += styled(".\(milliseconds)", style: .clock(design, placement: .pipMilliseconds), color: accent.opacity(0.75))
+            text += styled(".\(milliseconds)", style: .clock(design, placement: .pipMilliseconds), color: color.opacity(0.75))
         }
 
         return text
@@ -211,7 +213,7 @@ struct PipClockText: View {
         PipClockWindow(time: "14:05:32", design: .classic)
         PipClockWindow(time: "14:05:32", milliseconds: "418", design: .classic)
         PipClockWindow(time: "14:05:32", design: .dot)
-            .environment(\.clockAccent, ClockColor.mint.color)
+            .clockColor(.mint)
         PipClockWindow(time: "14:05:32", design: .classic, aspectRatio: .window)
         PipClockWindow(time: "14:05:32", design: .classic, pacer: .jogger)
         PipClockWindow(time: "14:05:32", design: .classic, aspectRatio: .window, pacer: .fox)
@@ -223,8 +225,10 @@ struct PipClockText: View {
         PipClockFrame(time: "11:40:05 PM", milliseconds: "621", design: .mono, aspectRatio: .window, reservesPacerSlot: true)
         PipClockFrame(time: "19:59:52", milliseconds: "418", countdown: "0:08", emphasis: .warning, design: .classic, aspectRatio: .bar)
             .environment(\.clockAccent, Color(.warning))
+            .environment(\.clockFill, ClockFill(Color(.warning)))
         PipClockFrame(time: "19:59:58", milliseconds: "418", countdown: "0:02", emphasis: .warningDimmed, design: .classic, aspectRatio: .window)
             .environment(\.clockAccent, Color(.warning))
+            .environment(\.clockFill, ClockFill(Color(.warning)))
     }
     .padding(Spacing.screenHorizontal)
     .background(Color(.background))

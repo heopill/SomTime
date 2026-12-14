@@ -53,7 +53,7 @@ struct HomeView: View {
                 TicketingPracticeView(store: ticketingPracticeStore)
             }
         }
-        .environment(\.clockAccent, store.clockColor.color)
+        .clockColor(store.clockColor)
         .tint(store.clockColor.color)
         .preferredColorScheme(.dark)
         .alert($store.scope(state: \.alert, action: \.alert))

@@ -13,16 +13,18 @@ struct LiveClockText: View {
     var alignment: Alignment = .trailing
 
     var body: some View {
-        // 타이머 텍스트는 실제보다 넓은 폭을 차지하므로, 가장 넓은 시각 문자열로 폭을 고정한다
-        Text(verbatim: widthTemplate)
-            .hidden()
-            .overlay(alignment: alignment) {
-                liveText
-                    .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
-            }
-            .fontStyle(.clock(state.settings.design, placement: placement))
-            .foregroundStyle(state.settings.color.color)
-            .lineLimit(1)
+        ClockFillView(fill: state.settings.color.fill, fontSize: placement.fontSize) { color in
+            // 타이머 텍스트는 실제보다 넓은 폭을 차지하므로, 가장 넓은 시각 문자열로 폭을 고정한다
+            Text(verbatim: widthTemplate)
+                .hidden()
+                .overlay(alignment: alignment) {
+                    liveText
+                        .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+                }
+                .fontStyle(.clock(state.settings.design, placement: placement))
+                .foregroundStyle(color)
+                .lineLimit(1)
+        }
     }
 
     private var liveText: Text {
