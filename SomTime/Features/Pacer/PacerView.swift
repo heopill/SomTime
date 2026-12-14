@@ -134,7 +134,7 @@ struct PacerView: View {
                     PacerRow(
                         pacer: pacer,
                         isSelected: store.selectedPacer == pacer,
-                        isUnlocked: store.wallet.isUnlocked(pacer),
+                        isUnlocked: store.wallet.isUnlocked(.pacer(pacer)),
                         canAfford: store.wallet.points >= pacer.price
                     ) {
                         store.send(.pacerTapped(pacer))

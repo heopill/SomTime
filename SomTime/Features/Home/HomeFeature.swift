@@ -534,7 +534,7 @@ struct HomeFeature {
     private func refundRetiredPacers(_ state: inout State) {
         let wallet = state.pacerWallet
         let pending = PacerRetirement.retiredPacerIDs.filter {
-            wallet.unlockedPacers[$0] != nil && !wallet.refundedPacerIDs.contains($0)
+            wallet.unlockedItems[$0] != nil && !wallet.refundedPacerIDs.contains($0)
         }
         guard !pending.isEmpty else { return }
 
