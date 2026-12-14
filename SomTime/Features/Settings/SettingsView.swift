@@ -63,6 +63,28 @@ struct SettingsView: View {
             )
             .ignoresSafeArea()
         }
+        // 잠긴 스페셜 색상: 이 색을 적용한 시계를 미리 보여 주고 포인트로 잠금해제한다
+        .sheet(
+            item: Binding(
+                get: { store.colorPreview },
+                set: { if $0 == nil { store.send(.colorPreviewDismissed) } }
+            )
+        ) { color in
+            SpecialColorSheet(
+                color: color,
+                settings: ClockDisplaySettings(
+                    design: store.clockDesign,
+                    color: color,
+                    isTwentyFourHour: store.isTwentyFourHour,
+                    showsSeconds: store.showsSeconds,
+                    showsDayPeriod: store.showsDayPeriod
+                ),
+                pacer: store.pipPacer,
+                points: store.wallet.points
+            ) {
+                store.send(.colorUnlockButtonTapped)
+            }
+        }
         .alert($store.scope(state: \.alert, action: \.alert))
         .onAppear {
             store.send(.onAppear)
@@ -130,13 +152,37 @@ struct SettingsView: View {
                     Text(store.clockColor.nameKey)
                 }
             }
-            HStack(spacing: 0) {
-                ForEach(ClockColor.allCases, id: \.self) { clockColor in
-                    ColorSwatch(clockColor: clockColor, isSelected: clockColor == store.clockColor) {
-                        store.send(.colorSelected(clockColor))
+            swatchRow(ClockColor.basicColors)
+            swatchRow(ClockColor.specialColors)
+            // 잠긴 스페셜 색상이 남아 있으면 가격과 미리 보기를 안내한다
+            if ClockColor.specialColors.contains(where: { !store.wallet.isUnlocked(.clockColor($0)) }) {
+                Text("specialColorLockedCaption \(ClockColor.unlockPrice)")
+                    .fontStyle(.caption)
+                    .foregroundStyle(Color(.textSecondary))
+            }
+        }
+    }
+
+    /// 색상 한 줄 (기본 색상 수만큼 같은 폭의 칸으로 나누고, 색상이 모자라면 오른쪽 칸을 비운다)
+    private func swatchRow(_ colors: [ClockColor]) -> some View {
+        return HStack(spacing: 0) {
+            ForEach(0..<ClockColor.basicColors.count, id: \.self) { index in
+                Group {
+                    if colors.indices.contains(index) {
+                        let clockColor = colors[index]
+                        ColorSwatch(
+                            clockColor: clockColor,
+                            isSelected: clockColor == store.clockColor,
+                            isLocked: !store.wallet.isUnlocked(.clockColor(clockColor))
+                        ) {
+                            store.send(.colorSelected(clockColor))
+                        }
+                    } else {
+                        Color.clear
+                            .frame(height: 48)
                     }
-                    .frame(maxWidth: .infinity)
                 }
+                .frame(maxWidth: .infinity)
             }
         }
     }

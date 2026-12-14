@@ -214,6 +214,8 @@ struct PipClockText: View {
         PipClockWindow(time: "14:05:32", milliseconds: "418", design: .classic)
         PipClockWindow(time: "14:05:32", design: .dot)
             .clockColor(.mint)
+        PipClockWindow(time: "14:05:32", milliseconds: "418", design: .classic, pacer: .jogger)
+            .clockColor(.christmas)
         PipClockWindow(time: "14:05:32", design: .classic, aspectRatio: .window)
         PipClockWindow(time: "14:05:32", design: .classic, pacer: .jogger)
         PipClockWindow(time: "14:05:32", design: .classic, aspectRatio: .window, pacer: .fox)
