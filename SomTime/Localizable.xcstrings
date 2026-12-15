@@ -903,6 +903,50 @@
         }
       }
     },
+    "christmasNoticeMessage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can now add island icons to the Dynamic Island. 4 Christmas clock colors and 5 new pacers have arrived too. Collect points to unlock them."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイナミックアイランドにアイランドアイコンを付けられるようになりました。クリスマスに合わせた時計の色4種類とペーサー5種類も登場しました。ポイントを貯めて解放してみましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이나믹 아일랜드에 아일랜드 아이콘을 넣을 수 있어요. 크리스마스에 맞춘 시계 색상 4가지와 페이서 5종도 새로 나왔어요. 포인트를 모아 열어 보세요."
+          }
+        }
+      }
+    },
+    "christmasNoticeTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Christmas Theme Is Here 🎄"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリスマステーマが登場しました 🎄"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크리스마스 테마가 찾아왔어요 🎄"
+          }
+        }
+      }
+    },
     "clockColorAmber" : {
       "localizations" : {
         "en" : {
@@ -2488,6 +2532,28 @@
         }
       }
     },
+    "noticeDontShowAgain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Show Again"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後表示しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 보지 않기"
+          }
+        }
+      }
+    },
     "notificationDisabledMessage" : {
       "localizations" : {
         "en" : {
@@ -2994,6 +3060,28 @@
         }
       }
     },
+    "pacerGiftSantaName" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surprise Gift Santa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "びっくりプレゼントのサンタ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깜짝 선물 산타"
+          }
+        }
+      }
+    },
     "pacerInUse" : {
       "localizations" : {
         "en" : {
@@ -3346,6 +3434,50 @@
         }
       }
     },
+    "pacerRunningSantaName" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running Santa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走るサンタ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "달리는 산타"
+          }
+        }
+      }
+    },
+    "pacerSnowflakeName" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowflake"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪の結晶"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "눈송이"
+          }
+        }
+      }
+    },
     "pacerSwimmerName" : {
       "localizations" : {
         "en" : {
@@ -3474,6 +3606,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "광고 보고 +%1$lldP (%2$lld/%3$lld)"
+          }
+        }
+      }
+    },
+    "pacerWreathName" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wreath"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リース"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리스"
+          }
+        }
+      }
+    },
+    "pacerXmasTreeName" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowy Tree"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪のツリー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "눈 오는 트리"
           }
         }
       }
