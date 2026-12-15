@@ -17,7 +17,7 @@ struct PipPacerView: View {
     var body: some View {
         let names = pacer.frameNames
         TimelineView(.animation(minimumInterval: 1 / framesPerSecond)) { context in
-            let index = Int(context.date.timeIntervalSinceReferenceDate * framesPerSecond) % PipPacer.frameCount
+            let index = Int(context.date.timeIntervalSinceReferenceDate * framesPerSecond) % pacer.frameCount
             if names.indices.contains(index) {
                 ClockFillView(fill: color.map { ClockFill($0) } ?? fill, fontSize: FontStyle.ClockPlacement.pip.fontSize) { color in
                     Image(names[index])

@@ -96,7 +96,7 @@ final class PipClockFrameRenderer {
         return image
     }
 
-    /// 시계 색으로 칠한 페이서 프레임 (페이서 · 색이 바뀔 때만 8장을 다시 만든다. 페이서 없음이면 nil).
+    /// 시계 색으로 칠한 페이서 프레임 (페이서 · 색이 바뀔 때만 프레임을 모두 다시 만든다. 페이서 없음이면 nil).
     /// 줄무늬 색상은 두 색으로 칠한 그림을 각각 자기 색 띠만 남기고 겹친다 (시계 글자와 같은 굵기)
     private func pacerSprite(_ pacer: PipPacer, frame: Int, isWarning: Bool, color: ClockColor) -> CGImage? {
         guard pacer != .off else { return nil }

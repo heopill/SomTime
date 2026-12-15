@@ -331,7 +331,7 @@ final class PipClockController: NSObject {
 
         let elapsed = (now - lastPacerTick) / .seconds(1)
         let speed = pacerFramesPerSecond(at: settings.clockDate(), settings: settings)
-        pacerPhase = (pacerPhase + elapsed * speed).truncatingRemainder(dividingBy: Double(PipPacer.frameCount))
+        pacerPhase = (pacerPhase + elapsed * speed).truncatingRemainder(dividingBy: Double(pacer.frameCount))
     }
 
     /// 지금 시각으로 프레임 하나를 그려 레이어에 넣는다
