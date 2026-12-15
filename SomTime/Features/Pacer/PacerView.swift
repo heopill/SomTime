@@ -37,7 +37,7 @@ struct PacerView: View {
         .animation(.easeInOut(duration: 0.2), value: store.toast)
         .background(Color(.background))
         .toolbar(.hidden, for: .navigationBar)
-        .environment(\.clockAccent, store.clockColor.color)
+        .clockColor(store.clockColor)
         .alert($store.scope(state: \.alert, action: \.alert))
         .onAppear {
             store.send(.onAppear)
@@ -134,7 +134,7 @@ struct PacerView: View {
                     PacerRow(
                         pacer: pacer,
                         isSelected: store.selectedPacer == pacer,
-                        isUnlocked: store.wallet.isUnlocked(pacer),
+                        isUnlocked: store.wallet.isUnlocked(.pacer(pacer)),
                         canAfford: store.wallet.points >= pacer.price
                     ) {
                         store.send(.pacerTapped(pacer))

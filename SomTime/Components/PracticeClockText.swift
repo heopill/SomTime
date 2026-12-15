@@ -35,27 +35,29 @@ struct PracticeClockText: View {
     var showsMilliseconds = true
     let size: Size
 
-    @Environment(\.clockAccent) private var accent
+    @Environment(\.clockFill) private var fill
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: ClockTimeFormatter.string(
-                from: date,
-                isTwentyFourHour: settings.isTwentyFourHour,
-                showsSeconds: true,
-                showsDayPeriod: settings.showsDayPeriod,
-                design: settings.design
-            ))
-            .fontStyle(.clock(settings.design, placement: size.placement))
-            if showsMilliseconds {
-                Text(verbatim: ".\(PracticeNumberFormat.milliseconds(of: date))")
-                    .fontStyle(.clock(settings.design, placement: size.millisecondsPlacement))
-                    .opacity(0.75)
+        ClockFillView(fill: fill, fontSize: size.placement.fontSize) { color in
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(verbatim: ClockTimeFormatter.string(
+                    from: date,
+                    isTwentyFourHour: settings.isTwentyFourHour,
+                    showsSeconds: true,
+                    showsDayPeriod: settings.showsDayPeriod,
+                    design: settings.design
+                ))
+                .fontStyle(.clock(settings.design, placement: size.placement))
+                if showsMilliseconds {
+                    Text(verbatim: ".\(PracticeNumberFormat.milliseconds(of: date))")
+                        .fontStyle(.clock(settings.design, placement: size.millisecondsPlacement))
+                        .opacity(0.75)
+                }
             }
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
         }
-        .foregroundStyle(accent)
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
     }
 }
 

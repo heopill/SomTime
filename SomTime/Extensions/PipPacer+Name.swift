@@ -20,6 +20,11 @@ extension PipPacer {
         case .plane: return "pacerPlaneName"
         case .camperVan: return "pacerCamperVanName"
         case .dna: return "pacerDnaName"
+        case .runningSanta: return "pacerRunningSantaName"
+        case .giftSanta: return "pacerGiftSantaName"
+        case .xmasTree: return "pacerXmasTreeName"
+        case .snowflake: return "pacerSnowflakeName"
+        case .wreath: return "pacerWreathName"
         }
     }
 }

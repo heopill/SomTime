@@ -74,6 +74,7 @@ final class PipClockFrameRenderer {
 
         // 목표 시각 직전에는 시계 색과 상관없이 경고색(빨강)으로 그린다
         let accent = key.emphasis == .none ? key.color.color : Color(.warning)
+        let fill = key.emphasis == .none ? key.color.fill : ClockFill(Color(.warning))
         let renderer = ImageRenderer(
             content: PipClockFrame(
                 time: key.time,
@@ -85,6 +86,7 @@ final class PipClockFrameRenderer {
                 reservesPacerSlot: key.reservesPacerSlot
             )
             .environment(\.clockAccent, accent)
+            .environment(\.clockFill, fill)
         )
         renderer.scale = Self.renderScale
         guard let image = renderer.cgImage else { return nil }
@@ -94,13 +96,14 @@ final class PipClockFrameRenderer {
         return image
     }
 
-    /// 강조색으로 칠한 페이서 프레임 (페이서 · 색이 바뀔 때만 8장을 다시 만든다. 페이서 없음이면 nil)
+    /// 시계 색으로 칠한 페이서 프레임 (페이서 · 색이 바뀔 때만 프레임을 모두 다시 만든다. 페이서 없음이면 nil).
+    /// 줄무늬 색상은 두 색으로 칠한 그림을 각각 자기 색 띠만 남기고 겹친다 (시계 글자와 같은 굵기)
     private func pacerSprite(_ pacer: PipPacer, frame: Int, isWarning: Bool, color: ClockColor) -> CGImage? {
         guard pacer != .off else { return nil }
 
         let key = PacerSpriteKey(pacer: pacer, color: color, isWarning: isWarning)
         if pacerSprites?.key != key {
-            let tint = UIColor(isWarning ? Color(.warning) : color.color)
+            let fill = isWarning ? ClockFill(Color(.warning)) : color.fill
             let slot = PipAspectRatio.pacerSlotSize
             let size = CGSize(width: slot.width * Self.renderScale, height: slot.height * Self.renderScale)
             let format = UIGraphicsImageRendererFormat()
@@ -108,8 +111,8 @@ final class PipClockFrameRenderer {
             format.opaque = false
             let renderer = UIGraphicsImageRenderer(size: size, format: format)
             let images = pacer.frames().compactMap { frame in
-                renderer.image { _ in
-                    frame.withTintColor(tint, renderingMode: .alwaysOriginal).draw(in: CGRect(origin: .zero, size: size))
+                renderer.image { context in
+                    drawPacer(frame, fill: fill, in: CGRect(origin: .zero, size: size), context: context.cgContext)
                 }
                 .cgImage
             }
@@ -118,6 +121,24 @@ final class PipClockFrameRenderer {
         guard let images = pacerSprites?.images, !images.isEmpty else { return nil }
 
         return images[frame % images.count]
+    }
+
+    /// 페이서 그림 한 장을 시계 색으로 칠해 그린다
+    private func drawPacer(_ frame: UIImage, fill: ClockFill, in rect: CGRect, context: CGContext) {
+        guard fill.isStriped else {
+            frame.withTintColor(UIColor(fill.first), renderingMode: .alwaysOriginal).draw(in: rect)
+
+            return
+        }
+
+        let fontSize = FontStyle.ClockPlacement.pip.fontSize * Self.renderScale
+        for (color, isSecond) in [(fill.first, false), (fill.second, true)] {
+            context.saveGState()
+            context.addPath(CandyStripes(fontSize: fontSize, isSecond: isSecond).path(in: rect).cgPath)
+            context.clip()
+            frame.withTintColor(UIColor(color), renderingMode: .alwaysOriginal).draw(in: rect)
+            context.restoreGState()
+        }
     }
 
     /// 크기에 맞는 BGRA 픽셀 버퍼를 만들어 그린다 (같은 크기면 풀에서 버퍼를 재사용)

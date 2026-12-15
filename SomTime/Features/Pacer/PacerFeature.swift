@@ -96,7 +96,7 @@ struct PacerFeature {
                 return .run { _ in await dismiss() }
 
             case let .pacerTapped(pacer):
-                if state.wallet.isUnlocked(pacer) {
+                if state.wallet.isUnlocked(.pacer(pacer)) {
                     state.$selectedPacer.withLock { $0 = pacer }
 
                     return .none
@@ -113,7 +113,7 @@ struct PacerFeature {
 
             case let .alert(.presented(.unlockConfirmed(pacer))):
                 var didUnlock = false
-                state.$wallet.withLock { didUnlock = $0.unlock(pacer) }
+                state.$wallet.withLock { didUnlock = $0.unlock(.pacer(pacer)) }
                 guard didUnlock else { return .none }
 
                 state.$selectedPacer.withLock { $0 = pacer }

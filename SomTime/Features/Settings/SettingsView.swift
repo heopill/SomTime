@@ -20,6 +20,7 @@ struct SettingsView: View {
                 preview
                 designSection
                 colorSection
+                islandIconSection
                 displayOptionsSection
                 appSection
             }
@@ -42,7 +43,7 @@ struct SettingsView: View {
         }
         .background(Color(.background))
         .toolbar(.hidden, for: .navigationBar)
-        .environment(\.clockAccent, store.clockColor.color)
+        .clockColor(store.clockColor)
         .navigationDestination(
             item: $store.scope(state: \.privacyPolicy, action: \.privacyPolicy)
         ) { privacyPolicyStore in
@@ -62,6 +63,29 @@ struct SettingsView: View {
                 onFinish: { store.send(.mailComposeDismissed) }
             )
             .ignoresSafeArea()
+        }
+        // 잠긴 스페셜 색상: 이 색을 적용한 시계를 미리 보여 주고 포인트로 잠금해제한다
+        .sheet(
+            item: Binding(
+                get: { store.colorPreview },
+                set: { if $0 == nil { store.send(.colorPreviewDismissed) } }
+            )
+        ) { color in
+            SpecialColorSheet(
+                color: color,
+                settings: ClockDisplaySettings(
+                    design: store.clockDesign,
+                    color: color,
+                    isTwentyFourHour: store.isTwentyFourHour,
+                    showsSeconds: store.showsSeconds,
+                    showsDayPeriod: store.showsDayPeriod,
+                    islandIcon: store.islandIcon
+                ),
+                pacer: store.pipPacer,
+                points: store.wallet.points
+            ) {
+                store.send(.colorUnlockButtonTapped)
+            }
         }
         .alert($store.scope(state: \.alert, action: \.alert))
         .onAppear {
@@ -84,7 +108,8 @@ struct SettingsView: View {
                     showsDayPeriod: store.showsDayPeriod,
                     design: store.clockDesign
                 ),
-                design: store.clockDesign
+                design: store.clockDesign,
+                icon: store.islandIcon
             )
             .padding(.top, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -96,6 +121,7 @@ struct SettingsView: View {
                 .strokeBorder(Color(.border), lineWidth: 1)
         }
         .animation(.easeInOut(duration: 0.2), value: store.clockDesign)
+        .animation(.easeInOut(duration: 0.2), value: store.islandIcon)
         .accessibilityHidden(true)
     }
 
@@ -130,13 +156,68 @@ struct SettingsView: View {
                     Text(store.clockColor.nameKey)
                 }
             }
+            swatchRow(ClockColor.basicColors)
+            swatchRow(ClockColor.specialColors)
+            // 잠긴 스페셜 색상이 남아 있으면 가격과 미리 보기를 안내한다
+            if ClockColor.specialColors.contains(where: { !store.wallet.isUnlocked(.clockColor($0)) }) {
+                Text("specialColorLockedCaption \(ClockColor.unlockPrice)")
+                    .fontStyle(.caption)
+                    .foregroundStyle(Color(.textSecondary))
+            }
+        }
+    }
+
+    /// 색상 한 줄 (기본 색상 수만큼 같은 폭의 칸으로 나누고, 색상이 모자라면 오른쪽 칸을 비운다)
+    private func swatchRow(_ colors: [ClockColor]) -> some View {
+        return HStack(spacing: 0) {
+            ForEach(0..<ClockColor.basicColors.count, id: \.self) { index in
+                Group {
+                    if colors.indices.contains(index) {
+                        let clockColor = colors[index]
+                        ColorSwatch(
+                            clockColor: clockColor,
+                            isSelected: clockColor == store.clockColor,
+                            isLocked: !store.wallet.isUnlocked(.clockColor(clockColor))
+                        ) {
+                            store.send(.colorSelected(clockColor))
+                        }
+                    } else {
+                        Color.clear
+                            .frame(height: 48)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    /// 다이나믹 아일랜드 왼쪽 칸 아이콘 (시계 아이콘 말고는 하나씩 포인트로 잠금해제한다)
+    private var islandIconSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle {
+                HStack(spacing: 4) {
+                    Text("islandIconSection")
+                    Text(verbatim: "·")
+                    Text(store.islandIcon.nameKey)
+                }
+            }
             HStack(spacing: 0) {
-                ForEach(ClockColor.allCases, id: \.self) { clockColor in
-                    ColorSwatch(clockColor: clockColor, isSelected: clockColor == store.clockColor) {
-                        store.send(.colorSelected(clockColor))
+                ForEach(IslandIcon.allCases, id: \.self) { icon in
+                    IslandIconButton(
+                        icon: icon,
+                        isSelected: icon == store.islandIcon,
+                        isLocked: !store.wallet.isUnlocked(.islandIcon(icon))
+                    ) {
+                        store.send(.islandIconSelected(icon))
                     }
                     .frame(maxWidth: .infinity)
                 }
+            }
+            // 잠긴 아이콘이 남아 있으면 가격을 안내한다
+            if IslandIcon.allCases.contains(where: { !store.wallet.isUnlocked(.islandIcon($0)) }) {
+                Text("islandIconLockedCaption \(IslandIcon.unlockPrice)")
+                    .fontStyle(.caption)
+                    .foregroundStyle(Color(.textSecondary))
             }
         }
     }

@@ -291,8 +291,6 @@ private struct ServerTimeResultCard: View {
     let showsMilliseconds: Bool
     let settings: ClockDisplaySettings
 
-    @Environment(\.clockAccent) private var accent
-
     var body: some View {
         VStack(spacing: 8) {
             if let measurement, !isMeasuring {
@@ -302,7 +300,6 @@ private struct ServerTimeResultCard: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                 ServerTimeClockText(offset: measurement.offset, showsMilliseconds: showsMilliseconds, settings: settings)
-                    .foregroundStyle(accent)
                 comparison(measurement)
                     .fontStyle(.detail)
                     .foregroundStyle(Color(.textSecondary))
@@ -339,6 +336,9 @@ private struct ServerTimeClockText: View {
     let showsMilliseconds: Bool
     let settings: ClockDisplaySettings
 
+    /// 시계 글자 색
+    @Environment(\.clockFill) private var fill
+
     var body: some View {
         Group {
             if showsMilliseconds {
@@ -366,23 +366,26 @@ private struct ServerTimeClockText: View {
     private func clock(at date: Date) -> some View {
         let serverDate = date.addingTimeInterval(offset)
 
-        return HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: ClockTimeFormatter.string(
-                from: serverDate,
-                isTwentyFourHour: settings.isTwentyFourHour,
-                showsSeconds: settings.showsSeconds,
-                showsDayPeriod: settings.showsDayPeriod,
-                design: settings.design
-            ))
-            .fontStyle(.clock(settings.design, placement: .serverTime))
-            if showsMilliseconds {
-                Text(verbatim: ".\(String(format: "%03d", Int((serverDate.timeIntervalSince1970 * 1000).rounded(.down)) % 1000))")
-                    .fontStyle(.clock(settings.design, placement: .serverTimeMilliseconds))
-                    .opacity(0.75)
+        return ClockFillView(fill: fill, fontSize: FontStyle.ClockPlacement.serverTime.fontSize) { color in
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(verbatim: ClockTimeFormatter.string(
+                    from: serverDate,
+                    isTwentyFourHour: settings.isTwentyFourHour,
+                    showsSeconds: settings.showsSeconds,
+                    showsDayPeriod: settings.showsDayPeriod,
+                    design: settings.design
+                ))
+                .fontStyle(.clock(settings.design, placement: .serverTime))
+                if showsMilliseconds {
+                    Text(verbatim: ".\(String(format: "%03d", Int((serverDate.timeIntervalSince1970 * 1000).rounded(.down)) % 1000))")
+                        .fontStyle(.clock(settings.design, placement: .serverTimeMilliseconds))
+                        .opacity(0.75)
+                }
             }
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
     }
 }
 

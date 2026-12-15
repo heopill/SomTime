@@ -53,7 +53,7 @@ struct HomeView: View {
                 TicketingPracticeView(store: ticketingPracticeStore)
             }
         }
-        .environment(\.clockAccent, store.clockColor.color)
+        .clockColor(store.clockColor)
         .tint(store.clockColor.color)
         .preferredColorScheme(.dark)
         .alert($store.scope(state: \.alert, action: \.alert))
@@ -89,6 +89,7 @@ struct HomeView: View {
                     design: store.clockDesign
                 ),
                 design: store.clockDesign,
+                islandIcon: store.islandIcon,
                 isIslandOn: store.isIslandOn,
                 isPipOn: store.isPipOn,
                 pipAspectRatio: store.pipAspectRatio,

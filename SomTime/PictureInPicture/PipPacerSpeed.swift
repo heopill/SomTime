@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// 목표 시각까지 남은 시간에 따른 페이서 애니메이션 속도 (한 바퀴 8프레임 기준 초당 프레임 수)
+/// 목표 시각까지 남은 시간에 따른 페이서 애니메이션 속도 (초당 프레임 수. 16프레임 페이서도 같은 속도로 넘겨 한 바퀴가 두 배로 걸린다)
 nonisolated enum PipPacerSpeed {
     /// 목표 시각이 없거나 5분 넘게 남았을 때
     static let calmFramesPerSecond: Double = 8

@@ -19,11 +19,16 @@ nonisolated enum PipPacer: String, CaseIterable, Codable, Sendable {
     case plane
     case camperVan
     case dna
+    case runningSanta
+    case giftSanta
+    case xmasTree
+    case snowflake
+    case wreath
 
     /// 처음부터 쓸 수 있는 기본 페이서
     static let defaultPacer: PipPacer = .jogger
-    /// 페이서 한 바퀴를 이루는 프레임 수
-    static let frameCount = 8
+    /// 대부분의 페이서가 한 바퀴에 쓰는 프레임 수
+    static let standardFrameCount = 8
     /// 잠긴 페이서를 해제하는 데 드는 포인트
     static let unlockPrice = 50
 
@@ -37,13 +42,21 @@ nonisolated enum PipPacer: String, CaseIterable, Codable, Sendable {
         return self == .off || self == Self.defaultPacer
     }
 
+    /// 한 바퀴를 이루는 프레임 수. 깜짝 선물 산타는 16장이라 같은 속도로 넘겨도 한 바퀴가 두 배로 느리다
+    var frameCount: Int {
+        switch self {
+        case .giftSanta: return Self.standardFrameCount * 2
+        default: return Self.standardFrameCount
+        }
+    }
+
     /// 에셋 카탈로그의 프레임 이름 (pacerJogger0 ~ pacerJogger7). 페이서 없음은 프레임이 없다
     var frameNames: [String] {
         guard self != .off else { return [] }
 
         let base = "pacer" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()
 
-        return (0..<Self.frameCount).map { "\(base)\($0)" }
+        return (0..<frameCount).map { "\(base)\($0)" }
     }
 
     /// 프레임 이미지 (흰색 단색 + 투명 배경). 그리는 쪽은 에셋 이름을 몰라도 되도록 여기서만 읽는다

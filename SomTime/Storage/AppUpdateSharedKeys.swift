@@ -13,4 +13,9 @@ extension SharedKey where Self == AppStorageKey<String?>.Default {
     static var skippedUpdateVersion: Self {
         Self[.appStorage("skippedUpdateVersion"), default: nil]
     }
+
+    /// 새 기능 안내에서 "다시 보지 않기"를 누른 안내 ID (같은 안내는 다시 띄우지 않는다)
+    static var hiddenUpdateNoticeID: Self {
+        Self[.appStorage("hiddenUpdateNoticeID"), default: nil]
+    }
 }
