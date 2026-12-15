@@ -19,6 +19,11 @@ nonisolated enum PipPacer: String, CaseIterable, Codable, Sendable {
     case plane
     case camperVan
     case dna
+    case runningSanta
+    case giftSanta
+    case xmasTree
+    case snowflake
+    case wreath
 
     /// 처음부터 쓸 수 있는 기본 페이서
     static let defaultPacer: PipPacer = .jogger
@@ -37,9 +42,12 @@ nonisolated enum PipPacer: String, CaseIterable, Codable, Sendable {
         return self == .off || self == Self.defaultPacer
     }
 
-    /// 한 바퀴를 이루는 프레임 수 (페이서마다 다르게 둘 수 있다)
+    /// 한 바퀴를 이루는 프레임 수. 깜짝 선물 산타는 16장이라 같은 속도로 넘겨도 한 바퀴가 두 배로 느리다
     var frameCount: Int {
-        return Self.standardFrameCount
+        switch self {
+        case .giftSanta: return Self.standardFrameCount * 2
+        default: return Self.standardFrameCount
+        }
     }
 
     /// 에셋 카탈로그의 프레임 이름 (pacerJogger0 ~ pacerJogger7). 페이서 없음은 프레임이 없다
