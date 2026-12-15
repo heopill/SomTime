@@ -32,6 +32,10 @@ struct HomeFeature {
         @Shared(.adConsent) var adConsent
         /// 업데이트 알림에서 "나중에"를 누른 앱스토어 버전
         @Shared(.skippedUpdateVersion) var skippedUpdateVersion
+        /// "다시 보지 않기"를 누른 새 기능 안내 ID
+        @Shared(.hiddenUpdateNoticeID) var hiddenUpdateNoticeID
+        /// 이번 실행에서 새 기능 안내를 띄울지 이미 따져 봤는지 여부 (다른 화면에서 돌아와 onAppear가 다시 불려도 실행마다 한 번만 띄운다)
+        var hasCheckedUpdateNotice = false
         @Presents var destination: Destination.State?
         @Presents var alert: AlertState<Action.Alert>?
 
@@ -72,6 +76,7 @@ struct HomeFeature {
         case serverIslandRestored(ServerTimeClock)
         case serverClockStartFailed(ServerTimeDisplayMode)
         case serverClockTargetPassed
+        case adConsentGathered
         case appUpdateFound(AppUpdate)
         case settingsButtonTapped
         case pacerButtonTapped
@@ -84,8 +89,13 @@ struct HomeFeature {
             case openSettingsTapped
             case updateTapped(URL)
             case updateLaterTapped(version: String)
+            case noticeHideTapped
+            case noticeConfirmTapped
         }
     }
+
+    /// 지금 띄우는 새 기능 안내 ID. 안내 내용을 바꾸면 ID도 바꿔야 "다시 보지 않기"를 눌렀던 사람에게도 새 안내가 보인다
+    private static let updateNoticeID = "christmas2026"
 
     private nonisolated enum CancelID {
         case islandEndObservation
@@ -131,12 +141,8 @@ struct HomeFeature {
                             let consent = await adClient.start()
                             adConsent.withLock { $0 = consent }
                         },
-                        // 동의 창과 겹치지 않도록 그다음에 앱스토어 새 버전을 확인한다
-                        .run { send in
-                            guard let update = await appUpdateClient.availableUpdate() else { return }
-
-                            await send(.appUpdateFound(update))
-                        }
+                        // 동의 창과 겹치지 않도록 그다음에 새 기능 안내와 앱스토어 새 버전을 확인한다
+                        .send(.adConsentGathered)
                     )
                 )
 
@@ -312,6 +318,12 @@ struct HomeFeature {
                 // 남은 시간이 0:00에서 멈춘 시계를 계속 띄워 두지 않도록 끈다
                 return stopServerClock(&state)
 
+            case .adConsentGathered:
+                // 새 기능 안내를 띄웠으면 새 버전 확인은 안내를 닫은 뒤로 미룬다 (두 알림이 겹치지 않도록)
+                guard !presentUpdateNoticeIfNeeded(&state) else { return .none }
+
+                return checkForUpdate()
+
             case let .appUpdateFound(update):
                 // "나중에"를 누른 버전이거나 다른 알림 · 화면이 떠 있으면 이번 실행에서는 알리지 않는다
                 guard update.version != state.skippedUpdateVersion,
@@ -355,6 +367,15 @@ struct HomeFeature {
                 state.$skippedUpdateVersion.withLock { $0 = version }
 
                 return .none
+
+            case .alert(.presented(.noticeHideTapped)):
+                state.$hiddenUpdateNoticeID.withLock { $0 = Self.updateNoticeID }
+
+                return checkForUpdate()
+
+            case .alert(.presented(.noticeConfirmTapped)):
+                // 다음 실행 때 다시 띄운다
+                return checkForUpdate()
 
             case .destination, .alert:
                 return .none
@@ -531,6 +552,29 @@ struct HomeFeature {
         .cancellable(id: CancelID.islandEndObservation, cancelInFlight: true)
     }
 
+    /// 실행 뒤 처음 한 번 새 기능 안내를 띄운다. "다시 보지 않기"를 눌렀거나 다른 알림 · 화면이 떠 있으면 이번 실행에서는 띄우지 않는다 (띄웠으면 true)
+    private func presentUpdateNoticeIfNeeded(_ state: inout State) -> Bool {
+        guard !state.hasCheckedUpdateNotice else { return false }
+
+        state.hasCheckedUpdateNotice = true
+        guard state.hiddenUpdateNoticeID != Self.updateNoticeID,
+              state.alert == nil,
+              state.destination == nil else { return false }
+
+        state.alert = .christmasNotice
+
+        return true
+    }
+
+    /// 앱스토어에 새 버전이 있는지 확인하고, 있으면 알린다
+    private func checkForUpdate() -> Effect<Action> {
+        return .run { send in
+            guard let update = await appUpdateClient.availableUpdate() else { return }
+
+            await send(.appUpdateFound(update))
+        }
+    }
+
     /// 운영을 끝낸 페이서를 해제했던 만큼 포인트로 돌려주고 안내한다.
     /// 돌려줄 것이 없으면 지갑을 건드리지 않는다 (iCloud 동기화 전에 빈 지갑을 저장하지 않도록)
     private func refundRetiredPacers(_ state: inout State) {
@@ -623,6 +667,20 @@ extension AlertState where Action == HomeFeature.Action.Alert {
         } message: {
             TextState("pacerRefundedMessage \(points)")
         }
+    }
+
+    /// 크리스마스 테마(아일랜드 아이콘 · 스페셜 색상 4가지 · 페이서 5종)가 추가됐다는 안내
+    static let christmasNotice = AlertState {
+        TextState("christmasNoticeTitle")
+    } actions: {
+        ButtonState(action: .noticeHideTapped) {
+            TextState("noticeDontShowAgain")
+        }
+        ButtonState(action: .noticeConfirmTapped) {
+            TextState("ok")
+        }
+    } message: {
+        TextState("christmasNoticeMessage")
     }
 
     /// 앱스토어에 새 버전이 나왔다는 알림
