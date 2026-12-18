@@ -9,6 +9,7 @@ import SwiftUI
 struct HomePreviewArea: View {
     let time: String
     let design: ClockDesign
+    var islandIcon: IslandIcon = ClockSettingsStorage.DefaultValue.islandIcon
     let isIslandOn: Bool
     let isPipOn: Bool
     var pipAspectRatio: PipAspectRatio = ClockSettingsStorage.DefaultValue.pipAspectRatio
@@ -16,7 +17,7 @@ struct HomePreviewArea: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            IslandPill(time: time, design: design, isOn: isIslandOn)
+            IslandPill(time: time, design: design, icon: islandIcon, isOn: isIslandOn)
                 .padding(.top, 14)
             Text(caption)
                 .fontStyle(.detail)

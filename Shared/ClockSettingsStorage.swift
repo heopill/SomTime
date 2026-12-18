@@ -17,6 +17,7 @@ nonisolated enum ClockSettingsStorage {
         static let showsSeconds = "showsSeconds"
         static let showsDayPeriod = "showsDayPeriod"
         static let pipAspectRatio = "pipAspectRatio"
+        static let islandIcon = "islandIcon"
     }
 
     enum DefaultValue {
@@ -26,5 +27,6 @@ nonisolated enum ClockSettingsStorage {
         static let showsSeconds = true
         static let showsDayPeriod = true
         static let pipAspectRatio: PipAspectRatio = .bar
+        static let islandIcon: IslandIcon = .clock
     }
 }

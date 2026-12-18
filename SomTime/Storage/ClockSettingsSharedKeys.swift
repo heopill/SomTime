@@ -35,6 +35,16 @@ extension SharedKey where Self == AppStorageKey<PipAspectRatio>.Default {
     }
 }
 
+extension SharedKey where Self == AppStorageKey<IslandIcon>.Default {
+    /// 다이나믹 아일랜드 왼쪽 칸 아이콘 (모르는 값이면 시계 아이콘으로 읽힌다)
+    static var islandIcon: Self {
+        Self[
+            .appStorage(ClockSettingsStorage.Key.islandIcon, store: ClockSettingsStorage.userDefaults),
+            default: ClockSettingsStorage.DefaultValue.islandIcon
+        ]
+    }
+}
+
 extension SharedKey where Self == AppStorageKey<Bool>.Default {
     static var isTwentyFourHour: Self {
         Self[

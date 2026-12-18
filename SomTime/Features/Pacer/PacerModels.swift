@@ -5,8 +5,8 @@
 
 import Foundation
 
-/// 페이서 포인트 지갑 (iCloud 키-값 저장소에 저장해 같은 Apple ID 기기끼리 동기화한다).
-/// 페이서는 문자열 ID로 저장한다. enum으로 저장하면 나중에 페이서를 없앴을 때 지갑 전체를 읽지 못해 포인트까지 잃는다
+/// 포인트 지갑 (iCloud 키-값 저장소에 저장해 같은 Apple ID 기기끼리 동기화한다). 페이서 · 스페셜 색상 · 아일랜드 아이콘을 포인트로 잠금해제한다.
+/// 해제한 상품은 문자열 ID로 저장한다. enum으로 저장하면 나중에 상품을 없앴을 때 지갑 전체를 읽지 못해 포인트까지 잃는다
 nonisolated struct PacerWallet: Codable, Equatable, Sendable {
     /// 광고 1회 시청 보상
     static let rewardPerAd = 10
@@ -18,8 +18,9 @@ nonisolated struct PacerWallet: Codable, Equatable, Sendable {
     static let dailyResetHour = 9
 
     var points = 0
-    /// 해제한 페이서 ID(PipPacer.rawValue) → 해제할 때 쓴 포인트 (운영을 끝낼 때 낸 만큼 돌려주기 위해 저장한다)
-    var unlockedPacers: [String: Int] = [:]
+    /// 해제한 상품 ID(PointItem.id) → 해제할 때 쓴 포인트 (운영을 끝낼 때 낸 만큼 돌려주기 위해 저장한다).
+    /// 처음에는 페이서만 있어서 저장 키는 "unlockedPacers"다. 예전 버전 앱도 모르는 ID를 지우지 않고 그대로 합쳐 저장한다
+    var unlockedItems: [String: Int] = [:]
     /// 운영 종료로 포인트를 돌려준 페이서 ID (여러 번 돌려주지 않도록 기록한다)
     var refundedPacerIDs: Set<String> = []
     var lastAttendanceAt: Date?
@@ -27,17 +28,26 @@ nonisolated struct PacerWallet: Codable, Equatable, Sendable {
     var adRewardCount = 0
     var lastAdRewardAt: Date?
 
-    /// 해당 페이서를 쓸 수 있는지 여부 (무료 페이서는 항상 쓸 수 있다)
-    func isUnlocked(_ pacer: PipPacer) -> Bool {
-        return pacer.isFree || unlockedPacers[pacer.rawValue] != nil
+    private enum CodingKeys: String, CodingKey {
+        case points
+        case unlockedItems = "unlockedPacers"
+        case refundedPacerIDs
+        case lastAttendanceAt
+        case adRewardCount
+        case lastAdRewardAt
     }
 
-    /// 포인트를 써서 페이서를 해제한다 (이미 해제했거나 포인트가 모자라면 false)
-    mutating func unlock(_ pacer: PipPacer) -> Bool {
-        guard !isUnlocked(pacer), points >= pacer.price else { return false }
+    /// 해당 상품을 쓸 수 있는지 여부 (무료 상품은 항상 쓸 수 있다)
+    func isUnlocked(_ item: PointItem) -> Bool {
+        return item.isFree || unlockedItems[item.id] != nil
+    }
 
-        points -= pacer.price
-        unlockedPacers[pacer.rawValue] = pacer.price
+    /// 포인트를 써서 상품을 해제한다 (이미 해제했거나 포인트가 모자라면 false)
+    mutating func unlock(_ item: PointItem) -> Bool {
+        guard !isUnlocked(item), points >= item.price else { return false }
+
+        points -= item.price
+        unlockedItems[item.id] = item.price
 
         return true
     }
@@ -86,10 +96,10 @@ nonisolated struct PacerWallet: Codable, Equatable, Sendable {
     mutating func applyRetirements(_ retiredPacerIDs: Set<String> = PacerRetirement.retiredPacerIDs) -> Int {
         var refunded = 0
         for id in retiredPacerIDs where !refundedPacerIDs.contains(id) {
-            guard let paid = unlockedPacers[id] else { continue }
+            guard let paid = unlockedItems[id] else { continue }
 
             refunded += paid
-            unlockedPacers[id] = nil
+            unlockedItems[id] = nil
             refundedPacerIDs.insert(id)
         }
         points += refunded
@@ -102,10 +112,10 @@ nonisolated struct PacerWallet: Codable, Equatable, Sendable {
     /// 광고 보상 횟수는 더 늦은 날의 횟수를 따르고, 같은 날이면 큰 값을 따라 하루 횟수를 넘기지 않게 한다
     func merged(with other: PacerWallet, calendar: Calendar = .current) -> PacerWallet {
         var result = self
-        result.unlockedPacers.merge(other.unlockedPacers) { current, _ in current }
+        result.unlockedItems.merge(other.unlockedItems) { current, _ in current }
         result.refundedPacerIDs.formUnion(other.refundedPacerIDs)
         for id in result.refundedPacerIDs {
-            result.unlockedPacers[id] = nil
+            result.unlockedItems[id] = nil
         }
         if let otherDate = other.lastAttendanceAt {
             result.lastAttendanceAt = max(result.lastAttendanceAt ?? otherDate, otherDate)
@@ -144,7 +154,7 @@ extension PacerWallet {
     nonisolated init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         points = try container.decodeIfPresent(Int.self, forKey: .points) ?? 0
-        unlockedPacers = try container.decodeIfPresent([String: Int].self, forKey: .unlockedPacers) ?? [:]
+        unlockedItems = try container.decodeIfPresent([String: Int].self, forKey: .unlockedItems) ?? [:]
         refundedPacerIDs = try container.decodeIfPresent(Set<String>.self, forKey: .refundedPacerIDs) ?? []
         lastAttendanceAt = try container.decodeIfPresent(Date.self, forKey: .lastAttendanceAt)
         adRewardCount = try container.decodeIfPresent(Int.self, forKey: .adRewardCount) ?? 0
@@ -155,4 +165,35 @@ extension PacerWallet {
 /// 운영을 끝낸 페이서 목록. 페이서를 없앨 때 여기에 ID를 넣고, 해당 enum 케이스와 에셋을 지운다
 nonisolated enum PacerRetirement {
     static let retiredPacerIDs: Set<String> = []
+}
+
+/// 포인트로 잠금해제하는 상품
+nonisolated enum PointItem: Hashable, Sendable {
+    case pacer(PipPacer)
+    case clockColor(ClockColor)
+    case islandIcon(IslandIcon)
+
+    /// 지갑에 저장하는 ID (바꾸지 않는다).
+    /// 페이서는 예전 기록과 맞도록 원본 값을 그대로 쓰고, 나머지는 페이서 ID와 겹치지 않게 접두어를 붙인다
+    var id: String {
+        switch self {
+        case let .pacer(pacer): return pacer.rawValue
+        case let .clockColor(color): return "clockColor." + color.rawValue
+        case let .islandIcon(icon): return "islandIcon." + icon.rawValue
+        }
+    }
+
+    /// 잠금해제하는 데 드는 포인트 (무료 상품은 0)
+    var price: Int {
+        switch self {
+        case let .pacer(pacer): return pacer.price
+        case let .clockColor(color): return color.price
+        case let .islandIcon(icon): return icon.price
+        }
+    }
+
+    /// 포인트 없이 쓸 수 있는지 여부
+    var isFree: Bool {
+        return price == 0
+    }
 }

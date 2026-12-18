@@ -15,6 +15,17 @@ extension ClockColor {
         case .sky: return "clockColorSky"
         case .lavender: return "clockColorLavender"
         case .coral: return "clockColorCoral"
+        case .pine: return "clockColorPine"
+        case .cranberry: return "clockColorCranberry"
+        case .christmas: return "clockColorChristmas"
+        case .candyCane: return "clockColorCandyCane"
         }
+    }
+}
+
+// 스페셜 색상 미리보기 시트를 sheet(item:)으로 띄우기 위한 식별자
+nonisolated extension ClockColor: Identifiable {
+    var id: Self {
+        return self
     }
 }

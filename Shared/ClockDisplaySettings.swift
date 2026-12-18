@@ -15,6 +15,8 @@ nonisolated struct ClockDisplaySettings: Codable, Hashable {
     var showsDayPeriod: Bool
     /// 서버 시간 시계면 측정한 오프셋 (일반 시계는 nil)
     var serverTime: ServerTimeClock?
+    /// 다이나믹 아일랜드 왼쪽 칸 아이콘
+    var islandIcon: IslandIcon = ClockSettingsStorage.DefaultValue.islandIcon
 
     private enum CodingKeys: String, CodingKey {
         case design
@@ -23,11 +25,12 @@ nonisolated struct ClockDisplaySettings: Codable, Hashable {
         case showsSeconds
         case showsDayPeriod
         case serverTime
+        case islandIcon
     }
 }
 
 nonisolated extension ClockDisplaySettings {
-    /// 저장된 상태를 읽는다. 이전 버전에서 시작한 Live Activity 상태에는 showsDayPeriod가 없으므로 기본값으로 채운다
+    /// 저장된 상태를 읽는다. 이전 버전에서 시작한 Live Activity 상태에는 showsDayPeriod · islandIcon이 없으므로 기본값으로 채운다
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         design = try container.decode(ClockDesign.self, forKey: .design)
@@ -37,6 +40,8 @@ nonisolated extension ClockDisplaySettings {
         showsDayPeriod = try container.decodeIfPresent(Bool.self, forKey: .showsDayPeriod)
             ?? ClockSettingsStorage.DefaultValue.showsDayPeriod
         serverTime = try container.decodeIfPresent(ServerTimeClock.self, forKey: .serverTime)
+        islandIcon = try container.decodeIfPresent(IslandIcon.self, forKey: .islandIcon)
+            ?? ClockSettingsStorage.DefaultValue.islandIcon
     }
 }
 

@@ -16,17 +16,34 @@ struct SettingsFeature {
         @Shared(.isTwentyFourHour) var isTwentyFourHour
         @Shared(.showsSeconds) var showsSeconds
         @Shared(.showsDayPeriod) var showsDayPeriod
+        @Shared(.islandIcon) var islandIcon
         @Shared(.pipAspectRatio) var pipAspectRatio
+        /// 스페셜 색상 미리보기에서 PiP 시계와 함께 보여 줄 페이서
+        @SharedReader(.pipPacer) var pipPacer
+        /// 스페셜 색상 · 아일랜드 아이콘을 잠금해제할 포인트 지갑
+        @Shared(.pacerWallet) var wallet
         /// 광고 동의 상태 (광고 개인정보 설정 항목 표시 여부)
         @Shared(.adConsent) var adConsent
         /// 알림 권한 상태 (확인하기 전에는 nil)
         var notificationStatus: NotificationAuthorizationStatus?
+        /// 미리보기 시트를 띄운 잠긴 스페셜 색상 (시트가 닫혀 있으면 nil)
+        var colorPreview: ClockColor?
         /// 문의 메일 작성 창 표시 여부
         var isMailComposePresented = false
         /// 문의 정보 복사 완료 토스트 표시 여부
         var isContactInfoCopiedToastPresented = false
         @Presents var privacyPolicy: PrivacyPolicyFeature.State?
         @Presents var alert: AlertState<Action.Alert>?
+
+        /// 해당 시계 색상을 쓸 수 있는지 여부 (기본 색상은 항상 쓸 수 있다)
+        func isUnlocked(_ color: ClockColor) -> Bool {
+            return wallet.isUnlocked(.clockColor(color))
+        }
+
+        /// 해당 아일랜드 아이콘을 쓸 수 있는지 여부 (시계 아이콘은 항상 쓸 수 있다)
+        func isUnlocked(_ icon: IslandIcon) -> Bool {
+            return wallet.isUnlocked(.islandIcon(icon))
+        }
     }
 
     enum Action {
@@ -36,6 +53,9 @@ struct SettingsFeature {
         case backButtonTapped
         case designSelected(ClockDesign)
         case colorSelected(ClockColor)
+        case colorUnlockButtonTapped
+        case colorPreviewDismissed
+        case islandIconSelected(IslandIcon)
         case timeFormatChanged(isTwentyFourHour: Bool)
         case showsSecondsChanged(Bool)
         case showsDayPeriodChanged(Bool)
@@ -51,8 +71,9 @@ struct SettingsFeature {
         case privacyPolicy(PresentationAction<PrivacyPolicyFeature.Action>)
         case alert(PresentationAction<Alert>)
 
-        enum Alert {
+        enum Alert: Equatable {
             case copyContactInfoTapped
+            case islandIconUnlockConfirmed(IslandIcon)
         }
     }
 
@@ -86,7 +107,58 @@ struct SettingsFeature {
                 return .none
 
             case let .colorSelected(color):
+                // 잠긴 스페셜 색상은 바로 바꾸지 않고, 적용한 모습을 미리 보여 주며 잠금해제를 권한다
+                guard state.isUnlocked(color) else {
+                    state.colorPreview = color
+
+                    return .none
+                }
+
                 state.$clockColor.withLock { $0 = color }
+
+                return .none
+
+            case .colorUnlockButtonTapped:
+                guard let color = state.colorPreview else { return .none }
+
+                var didUnlock = false
+                state.$wallet.withLock { didUnlock = $0.unlock(.clockColor(color)) }
+                guard didUnlock else { return .none }
+
+                state.$clockColor.withLock { $0 = color }
+                state.colorPreview = nil
+
+                return .none
+
+            case .colorPreviewDismissed:
+                state.colorPreview = nil
+
+                return .none
+
+            case let .islandIconSelected(icon):
+                if state.isUnlocked(icon) {
+                    state.$islandIcon.withLock { $0 = icon }
+
+                    return .none
+                }
+
+                let points = state.wallet.points
+                guard points >= icon.price else {
+                    state.alert = .islandIconNotEnoughPoints(icon, points: points)
+
+                    return .none
+                }
+
+                state.alert = .islandIconUnlockConfirm(icon, points: points)
+
+                return .none
+
+            case let .alert(.presented(.islandIconUnlockConfirmed(icon))):
+                var didUnlock = false
+                state.$wallet.withLock { didUnlock = $0.unlock(.islandIcon(icon)) }
+                guard didUnlock else { return .none }
+
+                state.$islandIcon.withLock { $0 = icon }
 
                 return .none
 
@@ -207,5 +279,34 @@ extension AlertState where Action == SettingsFeature.Action.Alert {
         }
     } message: {
         TextState("mailUnavailableMessage \(SupportInfo.recipient)")
+    }
+
+    /// 잠긴 아일랜드 아이콘을 포인트로 잠금해제할지 묻는다 (해제하면 그 아이콘으로 바꾼다)
+    static func islandIconUnlockConfirm(_ icon: IslandIcon, points: Int) -> Self {
+        return AlertState {
+            TextState(icon.nameKey)
+        } actions: {
+            ButtonState(role: .cancel) {
+                TextState("cancel")
+            }
+            ButtonState(action: .islandIconUnlockConfirmed(icon)) {
+                TextState("pacerUnlock")
+            }
+        } message: {
+            TextState("pacerUnlockConfirmMessage \(icon.price) \(points) \(points - icon.price)")
+        }
+    }
+
+    /// 잠긴 아일랜드 아이콘을 잠금해제하기에 포인트가 모자라다고 알린다
+    static func islandIconNotEnoughPoints(_ icon: IslandIcon, points: Int) -> Self {
+        return AlertState {
+            TextState(icon.nameKey)
+        } actions: {
+            ButtonState(role: .cancel) {
+                TextState("ok")
+            }
+        } message: {
+            TextState("pointsNotEnoughMessage \(icon.price) \(icon.price - points)")
+        }
     }
 }

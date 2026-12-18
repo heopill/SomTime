@@ -6,14 +6,17 @@
 import SwiftUI
 import WidgetKit
 
-/// 시계 아이콘 (Compact leading, 가로 모드에서 초를 끈 아래 칸)
+/// 설정에서 고른 아일랜드 아이콘 (Compact leading, 가로 모드에서 초를 끈 아래 칸. 기본은 시계 아이콘).
+/// 줄무늬 색상이면 시계 글자처럼 사선 줄무늬로 칠한다
 struct IslandClockIcon: View {
     let settings: ClockDisplaySettings
 
     var body: some View {
-        Image(systemName: "clock")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(settings.color.color)
+        ClockFillView(fill: settings.color.fill, fontSize: 14) { color in
+            Image(systemName: settings.islandIcon.systemImage)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(color)
+        }
     }
 }
 
@@ -154,16 +157,18 @@ private struct ClockComponentLabel: View {
     let size: CGFloat
 
     var body: some View {
-        LiveClockComponentText(component: component, settings: settings)
-            .fontStyle(.clock(settings.design, size: size))
-            .fontWeight(component == .hour ? .bold : .medium)
-            .opacity(opacity)
-            .foregroundStyle(settings.color.color)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .multilineTextAlignment(.center)
-            // 칸 안에서 왼쪽으로 치우치지 않도록 칸 폭 전체를 쓰고 가운데 정렬한다
-            .frame(maxWidth: .infinity, alignment: .center)
+        ClockFillView(fill: settings.color.fill, fontSize: size) { color in
+            LiveClockComponentText(component: component, settings: settings)
+                .fontStyle(.clock(settings.design, size: size))
+                .fontWeight(component == .hour ? .bold : .medium)
+                .opacity(opacity)
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+                // 칸 안에서 왼쪽으로 치우치지 않도록 칸 폭 전체를 쓰고 가운데 정렬한다
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
     }
 
     private var opacity: Double {
