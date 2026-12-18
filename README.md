@@ -7,7 +7,7 @@
   섬타임 (SomTime)
   <p align="center">
   <img src="https://img.shields.io/badge/프로젝트 기간-2026.10.05 ~ -FFB340?style=flat&logo=&logoColor=white" alt="프로젝트 기간" />
-  <img src="https://img.shields.io/badge/release-v26.4.0-4fc08d?style=flat&logo=apple&logoColor=white" alt="릴리즈 버전" />
+  <img src="https://img.shields.io/badge/release-v26.4.1-4fc08d?style=flat&logo=apple&logoColor=white" alt="릴리즈 버전" />
   </p>
   <p align="center">
     <a href="https://apps.apple.com/kr/app/%EC%84%AC%ED%83%80%EC%9E%84/id6820983446">
@@ -168,6 +168,7 @@
 | **v26.3.0** | 2026.10.22 | 목표 시각 카운트다운 · 알림 · 진동 기능 추가, PiP 시계 깜빡임 추가 |
 | **v26.3.1** | 2026.10.26 | 보안 문자 연습 기능 추가, 목표 시간 10초 후 서버 시계 자동 꺼짐 기능 추가 |
 | **v26.4.0** | 2026.11.02 | 페이서 기능 추가 |
+| **v26.4.1** | 2026.12.16 | 크리스마스 테마 업데이트 (앱 아이콘, 신규 페이서 5종, 신규 색상 4종), 아일랜드 아이콘 6종 추가 |
 
 <br>
 
